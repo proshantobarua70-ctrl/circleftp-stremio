@@ -1,0 +1,52 @@
+name: Scrape Circle FTP
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "recent = shudhu notun (fast), full = shob abar scrape"
+        type: choice
+        options: [recent, full]
+        default: recent
+      pages:
+        description: "recent mode e prottek category er koyta page"
+        default: "3"
+      runner:
+        description: "ubuntu-latest ba self-hosted (BDIX er jonno BD te thaka runner)"
+        default: "ubuntu-latest"
+  # Auto schedule chaile uncomment koro:
+  # schedule:
+  #   - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ${{ github.event.inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run scraper
+        env:
+          MODE: ${{ github.event.inputs.mode || 'recent' }}
+          PAGES: ${{ github.event.inputs.pages || '3' }}
+        run: node scraper/scrape.js
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: update catalog"
+            git push
+          fi

@@ -1,0 +1,11 @@
+{
+  "name": "circleftp-stremio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Circle FTP (BDIX) Stremio addon + scraper",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "scrape": "node scraper/scrape.js",
+    "scrape:full": "MODE=full node scraper/scrape.js"
+  }
+}
